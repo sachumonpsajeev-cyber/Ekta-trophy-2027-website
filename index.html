@@ -148,7 +148,7 @@ const YT_URL=''; /* paste the YouTube Live link here when it is ready */
 const YT_SVG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0000"/><path d="M10 9l5.5 3L10 15z" fill="#fff"/></svg>';
 const SHOW_MGMT=true; /* set to false before sharing with the audience */
 const DRIVE_FOLDER_ID='PASTE_GOOGLE_DRIVE_FOLDER_ID'; /* Google Drive folder used for event photos and videos */
-const NAV=[['live','Home'],['schedule','Schedule'],['table','Table'],['teams','Teams'],['stats','Statistics'],['photos','Photos'],['sponsors','Sponsors']];
+const NAV=[['live','Home'],['schedule','Schedule'],['table','Table'],['teams','Teams'],['stats','Statistics'],['photos','Photos'],['apply','Apply'],['sponsors','Sponsors']];
 const POS=['Setter','Outside hitter','Opposite','Middle blocker','Libero','Universal'];
 const tn=id=>teams[id]?.name||'TBD',num=id=>+String(id).slice(1);
 const vis=()=>Object.keys(teams).filter(i=>num(i)<=cfg.teams).sort((a,b)=>num(a)-num(b));
@@ -228,7 +228,15 @@ function vPlayer(r,k){const p=DP()[+k];if(!p){r.append(empty('Player not found.'
   $('p',{cls:'mu'},'Dummy player profile for layout only.'))}
 function vRoster(r,i){const P=DP().filter(p=>p.ti===+i);if(!P.length){r.append(empty('Team not found.'));return}
  r.append($('div',{cls:'ph',style:'margin-bottom:12px'},P[0].team+' · Group '+(+i<4?'A':'B')),$('div',{cls:'g'},P.map(p=>$('a',{href:'#player-'+p.k,style:'text-decoration:none;color:inherit'},$('div',{cls:'pn pad'},$('div',{cls:'pl'},$('div',{cls:'no'},p.no),$('div',{},$('b',{},p.name),$('div',{cls:'mu'},p.pos))))))))}
- function vStats(r){if(!players().length)return dummyStats(r);r.append($('div',{cls:'two'},topP('pts','Points'),topP('aces','Aces')),$('div',{style:'height:18px'}),topP('blk','Blocks'))}
+ const FORM_URL=''; /* paste your Google Form link here, e.g. https://forms.gle/xxxxxxxx */
+function vApply(r){const bt='display:inline-block;margin:10px 10px 0 0;background:var(--gold);color:#10233F;padding:12px 26px;font-weight:700;border-radius:2px;text-decoration:none';
+ r.append(panel('Apply to play · Ekta Volleyball Trophy 2027',$('div',{cls:'pad'},
+  $('p',{},'Teams and players from any country can apply. One application sheet per team:'),
+  $('ol',{},['Download the application sheet (Excel).','Fill in the team details and one row per player: name, date of birth, jersey number, height, position, gender, nationality, representing country and email.','Email the completed sheet to wizardsvb@gmail.com before the application deadline announced by the organisers.'].map(x=>$('li',{},x))),
+  $('a',{href:'Ekta_Trophy_2027_Team_Application.xlsx',download:'Ekta_Trophy_2027_Team_Application.xlsx',style:bt},'Download application sheet (Excel)'),
+  $('a',{href:'mailto:wizardsvb@gmail.com?subject=Ekta%20Trophy%202027%20-%20Team%20application',style:bt},'Email completed sheet'),
+  ...(FORM_URL?[$('a',{href:FORM_URL,target:'_blank',rel:'noopener',style:bt},'Open online form')]:[]))))}
+function vStats(r){if(!players().length)return dummyStats(r);r.append($('div',{cls:'two'},topP('pts','Points'),topP('aces','Aces')),$('div',{style:'height:18px'}),topP('blk','Blocks'))}
 function card(p,tid,i){const st=(k,l)=>$('span',{},$('b',{},p[k]||0),l);const c=$('div',{cls:'pn pad'},$('div',{cls:'pl'},$('div',{cls:'no'},p.no),$('div',{},$('b',{},p.name),$('div',{cls:'mu'},p.pos))),$('div',{cls:'st'},st('pts','Points'),st('aces','Aces'),st('blk','Blocks')));
  if(admin){const row=$('div',{cls:'row',style:'margin-top:8px'});[['pts','+Pt'],['aces','+Ace'],['blk','+Blk']].forEach(([k,l])=>row.append($('button',{on:{click:()=>{const t=JSON.parse(JSON.stringify(teams[tid]));t.players[i][k]=(t.players[i][k]||0)+1;gsave('teams',tid,t)}}},l)));c.append(row)}return c}
 function vTeams(r){const ids=vis();r.append(ids.length?$('div',{cls:'g'},ids.map(id=>{const t=teams[id];return $('a',{href:'#team-'+num(id),style:'text-decoration:none;color:inherit'},$('div',{cls:'pn pad'},$('b',{style:'font-size:17px'},t.name||id),$('div',{cls:'mu'},(t.group?'Group '+t.group+' · ':'')+(t.players||[]).length+' players · Captain '+(t.captain||'—'))))})):dummyTeams())}
@@ -417,7 +425,7 @@ function render(){delete matches.demo;delete teams.dA;delete teams.dB;document.b
  {const y=document.getElementById('yt');y.innerHTML=YT_SVG+'<span><b>LIVE</b><small>YouTube</small></span>';if(YT_URL){y.href=YT_URL;y.target='_blank';y.rel='noopener'}else{y.href='#schedule';y.removeAttribute('target')}}
 document.querySelector('.brand').replaceChildren($('img',{src:IMG.ekta,alt:'Ekta Volleyball Trophy 2027'}));document.getElementById('hero').replaceChildren(...hero(h));document.getElementById('strip').replaceChildren(...(h==='schedule'?[strip()]:[]));document.getElementById('tstrip').replaceChildren(...topStrip());
  if(note)r.append($('div',{cls:'warn'},note));
- if(h.startsWith('player-'))vPlayer(r,h.slice(7));else if(h.startsWith('roster-'))vRoster(r,h.slice(7));else if(h.startsWith('captain-'))vCaptain(r,+h.slice(8));else if(h.startsWith('team-'))vTeam(r,h.slice(5));else if(h==='schedule')vSchedule(r);else if(h==='table')vTable(r);else if(h==='teams')vTeams(r);else if(h==='stats')vStats(r);else if(h==='photos')vPhotos(r);else if(h==='sponsors')vSponsors(r);else if(h==='scorer')vScorer(r);else if(h==='overlay')vOverlay(r);else if(h==='admin')vAdmin(r);else{vLive(r);r.append($('div',{style:'height:18px'}),sponsorsSection(false))}
+ if(h.startsWith('player-'))vPlayer(r,h.slice(7));else if(h.startsWith('roster-'))vRoster(r,h.slice(7));else if(h.startsWith('captain-'))vCaptain(r,+h.slice(8));else if(h.startsWith('team-'))vTeam(r,h.slice(5));else if(h==='schedule')vSchedule(r);else if(h==='table')vTable(r);else if(h==='teams')vTeams(r);else if(h==='stats')vStats(r);else if(h==='photos')vPhotos(r);else if(h==='sponsors')vSponsors(r);else if(h==='apply')vApply(r);else if(h==='scorer')vScorer(r);else if(h==='overlay')vOverlay(r);else if(h==='admin')vAdmin(r);else{vLive(r);r.append($('div',{style:'height:18px'}),sponsorsSection(false))}
  document.getElementById('app').replaceChildren(r)}
 addEventListener('hashchange',render);render();
 (async()=>{try{const u=await claude.use('user');admin=u?(await u.canEdit()):false;db=await claude.use('db');
